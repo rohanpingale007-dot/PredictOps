@@ -1,0 +1,169 @@
+{
+  "target": "Machine failure",
+  "positive_class": 1,
+  "predictors": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "excluded_columns": [
+    "UDI",
+    "Product ID",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "source_sha256": "f602454c133d7b85f0b90f7ff4c8d2b9e450cd5583536ee4da93d7eda43f3292",
+  "phase1_split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_rows": 8000,
+    "test_rows": 2000
+  },
+  "threshold_rule": "Maximum F1 from stratified training OOF probabilities; highest threshold breaks ties.",
+  "test_threshold_selection": "Test predictions did not select thresholds.",
+  "experiments": {
+    "unweighted": {
+      "configuration": {
+        "class_weight": null,
+        "penalty": "l2",
+        "l1_ratio": 0.0,
+        "solver": "lbfgs",
+        "C": 1.0,
+        "max_iter": 2000,
+        "random_state": 42,
+        "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+        "threshold_selection": "maximum F1 on stratified out-of-fold training probabilities; highest threshold breaks ties"
+      },
+      "selected_threshold_from_training_oof": 0.19755072491464648,
+      "oof_best_f1": 0.5,
+      "test_at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.9675,
+        "precision": 0.6363636363636364,
+        "recall": 0.10294117647058823,
+        "f1": 0.17721518987341772,
+        "roc_auc": 0.8993880160759956,
+        "average_precision": 0.4205369579251732,
+        "confusion_matrix": [
+          [
+            1928,
+            4
+          ],
+          [
+            61,
+            7
+          ]
+        ],
+        "true_negative": 1928,
+        "false_positive": 4,
+        "false_negative": 61,
+        "true_positive": 7,
+        "predicted_failures": 11,
+        "actual_failures": 68,
+        "actual_normals": 1932
+      },
+      "test_at_oof_threshold": {
+        "threshold": 0.19755072491464648,
+        "accuracy": 0.9615,
+        "precision": 0.4383561643835616,
+        "recall": 0.47058823529411764,
+        "f1": 0.45390070921985815,
+        "roc_auc": 0.8993880160759956,
+        "average_precision": 0.4205369579251732,
+        "confusion_matrix": [
+          [
+            1891,
+            41
+          ],
+          [
+            36,
+            32
+          ]
+        ],
+        "true_negative": 1891,
+        "false_positive": 41,
+        "false_negative": 36,
+        "true_positive": 32,
+        "predicted_failures": 73,
+        "actual_failures": 68,
+        "actual_normals": 1932
+      },
+      "convergence_warnings": []
+    },
+    "class_weighted": {
+      "configuration": {
+        "class_weight": "balanced",
+        "penalty": "l2",
+        "l1_ratio": 0.0,
+        "solver": "lbfgs",
+        "C": 1.0,
+        "max_iter": 2000,
+        "random_state": 42,
+        "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+        "threshold_selection": "maximum F1 on stratified out-of-fold training probabilities; highest threshold breaks ties"
+      },
+      "selected_threshold_from_training_oof": 0.8785694714703561,
+      "oof_best_f1": 0.46011131725417437,
+      "test_at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.8245,
+        "precision": 0.14177215189873418,
+        "recall": 0.8235294117647058,
+        "f1": 0.24190064794816415,
+        "roc_auc": 0.9069540859822189,
+        "average_precision": 0.38176196610560775,
+        "confusion_matrix": [
+          [
+            1593,
+            339
+          ],
+          [
+            12,
+            56
+          ]
+        ],
+        "true_negative": 1593,
+        "false_positive": 339,
+        "false_negative": 12,
+        "true_positive": 56,
+        "predicted_failures": 395,
+        "actual_failures": 68,
+        "actual_normals": 1932
+      },
+      "test_at_oof_threshold": {
+        "threshold": 0.8785694714703561,
+        "accuracy": 0.958,
+        "precision": 0.3787878787878788,
+        "recall": 0.36764705882352944,
+        "f1": 0.373134328358209,
+        "roc_auc": 0.9069540859822189,
+        "average_precision": 0.38176196610560775,
+        "confusion_matrix": [
+          [
+            1891,
+            41
+          ],
+          [
+            43,
+            25
+          ]
+        ],
+        "true_negative": 1891,
+        "false_positive": 41,
+        "false_negative": 43,
+        "true_positive": 25,
+        "predicted_failures": 66,
+        "actual_failures": 68,
+        "actual_normals": 1932
+      },
+      "convergence_warnings": []
+    }
+  },
+  "holdout_limitation": "Phase 1 explored the full raw dataset before this split existed."
+}

@@ -1,9 +1,9 @@
 # PredictOps — Project Progress Log
 
 ## Current State
-- **Current Phase:** Phase 1 — Data Understanding & EDA
-- **Current Task:** Phase 1, Task 4 — Feature Engineering (**Steps A-F complete; awaiting user review/approval before Task 5**)
-- **Last Completed Task:** Phase 1, Task 3 — Step C5 Final ML Dataset Validation; Task 4 authorized by the current user request
+- **Current Phase:** Phase 2 - Machine Learning Models
+- **Current Task:** Phase 2, Task 2 - Random Forest Classification (Steps A-G complete for review)
+- **Last Completed Task:** Phase 2, Task 2 - Random Forest Classification (complete for review)
 
 ---
 
@@ -49,7 +49,8 @@
 
 ## Outstanding Problems / Environment Notes
 - Workspace access verified in `D:\Code\sorry\predictops` during this session.
-- Review and finalize the dependency list in `requirements.txt` before project setup is documented as complete.
+- README.md roadmap, stack, and repository tree were refreshed for Task 5. Older historical reports retain the original workspace path noted at their creation.
+- requirements.txt declares scikit-learn (>=1.5,<2.0); project .venv has scikit-learn 1.9.1 and pip check is clean.
 
 ---
 
@@ -106,8 +107,40 @@
 - Preserved all original inputs and y. Helpers validate the approved schema and reject target, identifiers, failure flags, duplicate, missing, nonnumeric, nonfinite, or domain-invalid inputs. They return copies and fit no transformations.
 - Documented descriptive target associations, redundancy, proxy limitations, deferred Type-by-wear interaction, and lack of justification for polynomial/ratio terms; no predictive uplift is claimed.
 - Executed `notebooks/05_feature_engineering.ipynb` with `.venv` (10/10 code cells), four figures, 19 unit tests, raw CSV hash/source checks, and `pip check`; all passed.
-- Task 4 A-F is submitted for review. No encoding, scaling, imputation, splitting, or model fitting was done. Task 5 and Phase 2 have not started.
-- `README.md` still has older project path/status text; the current progress log is the active roadmap.
+- Task 4 A-F was completed and submitted for review. Task 5 A-F is now complete for review; Phase 2 has not started.
+- `README.md` roadmap, stack, and repository tree were refreshed for Task 5. Older historical reports retain the original workspace path noted at their creation.
 
 ## Next Task
-- **Phase 1, Task 5:** Await explicit user approval. Do not proceed until approved.
+- Phase 2, Task 2 (Random Forest) awaits explicit approval. Do not begin automatically.
+
+## Phase 1 - Task 5 Progress
+- **Step A complete:** Inspected project and verified C1-C5/Task 4 artifacts and the existing milestone commit. Selected the C4 six-predictor schema as the primary baseline; Task 4 derived features remain optional ablation candidates due documented redundancy and no validated predictive uplift. Earlier C1-C5/Task 4 explored the full CSV, so the new test partition is not historically blind; this limitation is documented and a fresh external holdout is recommended for final claims.
+- Confirmed the target has 9,661 normal and 339 failure rows (3.39% failures; 28.50:1 majority/minority ratio). Chose stratified 80:20 splitting with a fixed seed; no resampling is planned for this preparation baseline.
+- Project `.venv` initially lacked scikit-learn. Added it as a necessary dependency and installed scikit-learn 1.9.1 into `.venv`; no system Python was used.
+- **Step B complete:** Seed `42`, 80:20 stratified split: 8,000 train (`7,729` normal / `271` failure) and 2,000 test (`1,932` normal / `68` failure). UDI values are audit metadata only; train/test IDs and source row positions are disjoint and complete.
+- **Step C complete:** Reusable `Pipeline`/`ColumnTransformer` scales the five numeric sensors with training-fitted `StandardScaler` and one-hot encodes `Type` with unknown categories ignored. No imputer is used because the source has no missing values; invalid inputs are rejected. Train/test transformed shapes are `(8,000, 8)` and `(2,000, 8)`; feature names are stable.
+- Added Task 5 unit/integration tests. All 30 project tests passed under `.venv`; `pip check` is clean. Artifact round-trip checks verify saved arrays and the fitted preprocessor.
+- **Step D complete:** Retained natural class prevalence with no resampling. Documented metrics/cost tradeoffs and calculated candidate balanced weights (normal `0.517531`, failure `14.760148`) without applying them or training a model.
+- **Step E complete:** Verified leakage exclusions, disjoint split IDs/positions, train-only scaler statistics, unseen-category behavior, deterministic split/transforms, raw CSV hash, and persisted artifact reload.
+- **Step F complete:** Validated saved shapes, feature names, labels, target alignment, finite outputs, manifest, and pipeline reuse. Dataset is ready for Phase 2 baseline development; Task 5 is complete for review.
+- Task 5 verification: all 30 tests passed under `.venv`; `pip check` found no broken requirements; all eight notebook code cells executed with no cell errors. No classifier, tuning, test-driven selection, or Phase 2 work was done.
+- Created `src/preprocessing/{__init__.py,split.py,pipeline.py,prepare.py}`, `tests/test_preprocessing.py`, `notebooks/06_ml_dataset_preparation.ipynb`, `reports/ml_dataset_preparation_report.md`, four processed artifacts under `data/processed/`, and `reports/figures/14_train_test_class_distribution.png`.
+
+## Phase 2 - Task 1: Logistic Regression Baseline (Complete for Review)
+- Reused the exact Phase 1 stratified split (seed 42): 8,000 training rows and 2,000 test rows. The approved six predictors are Type and five sensors; identifiers, failure-mode flags, and target remain excluded from X. Task 4 engineered features remain optional and are not included in this baseline.
+- Implemented reusable evaluation, threshold-selection, and Logistic Regression modules under `src/models/`. Both L2 pipelines use `C=1`, `lbfgs`, `max_iter=2000`, random state 42; experiments are unweighted and `class_weight=balanced`. Five-fold stratified OOF probabilities select maximum-F1 comparison thresholds using training data only.
+- Test at 0.5: unweighted F1 0.1772, recall 0.1029, ROC-AUC 0.8994, Average Precision 0.4205 (TN/FP/FN/TP = 1928/4/61/7); balanced F1 0.2419, recall 0.8235, ROC-AUC 0.9070, Average Precision 0.3818 (1593/339/12/56). Always-normal baseline accuracy is 0.9660 with zero failure recall.
+- OOF-selected thresholds were 0.197551 (unweighted) and 0.878569 (balanced). Evaluated once on test after selection: respective F1 0.4539 and 0.3731. No test-set threshold selection was performed.
+- Created and executed `notebooks/07_logistic_regression_baseline.ipynb`; created `reports/logistic_regression_report.md`, figures, and local fitted model artifacts under `models/logistic_regression/`. Added `src/models/` and `tests/test_logistic_regression.py`.
+- Validation uses `.venv`: all 40 project tests passed; `pip check` clean; notebook's nine code cells executed; no convergence warnings; source CSV SHA-256 unchanged. The L2 model uses current scikit-learn `l1_ratio=0.0` syntax.
+- Limitation: Phase 1 explored the full dataset before splitting, so the test partition was not historically unseen to the project team. Results are an initial baseline, not a pristine blind estimate. No model was committed or pushed. Task 2 was later started with explicit approval and is now complete for review.
+
+## Phase 2 - Task 2: Random Forest Classification (Complete for Review)
+- Reused and asserted the exact Phase 1 split (80:20, seed 42; 8,000 train / 2,000 test) and C4 predictor schema. Numeric sensors pass through without scaling; Type is one-hot encoded inside each fold. IDs, target and failure-mode flags remain excluded.
+- Added `src/models/random_forest.py` with standard, `balanced`, and `balanced_subsample` 200-tree Gini forests (`max_features=sqrt`, bootstrap, seed 42). Five-fold stratified OOF probabilities select maximum-F1 thresholds; each test set comparison is evaluated after selection. Permutation importance is computed only on training validation folds.
+- At 0.5, the standard forest achieved AP 0.7858 / recall 0.5147 (TN/FP/FN/TP 1928/4/33/35); balanced achieved AP 0.7570 / recall 0.6618 (1914/18/23/45); balanced-subsample achieved AP 0.7799 / recall 0.4118 (1930/2/40/28). The standard model had best Random Forest AP; balanced had best forest recall; balanced-subsample had highest precision and fewest false alarms.
+- Training OOF-selected thresholds: standard 0.305 (F1 0.7463), balanced 0.455 (0.6787), balanced-subsample 0.250 (0.6905). Test F1 at those thresholds: 0.7338, 0.6667, and 0.6986, respectively. No test threshold selection was used.
+- Compared all models with Task 1 Logistic Regression and the majority baseline. Added training-fold scores, tree complexity, timing, transformed impurity importance, and validation-fold permutation importance. CV train AP/ROC-AUC were near 1.0 while validation AP was 0.7382–0.7720, showing an overfit gap.
+- Created and executed `notebooks/08_random_forest_classification.ipynb`; created `reports/random_forest_report.md`, five figures (18–22), local model pipelines and `models/random_forest/manifest.json`; added `tests/test_random_forest.py`.
+- Validation: all 44 project tests passed in `.venv`; `pip check` clean; all 11 notebook code cells executed without cell errors; source CSV SHA-256 unchanged. No resampling, new split, test fitting/selection, extensive tuning, commit, or push.
+- Limitations remain: synthetic data, Phase 1 full-data exploration before the split, no maintenance cost matrix, and clear forest training/validation gap. Task 3 has not started and awaits explicit approval.

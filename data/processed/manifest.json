@@ -1,0 +1,124 @@
+{
+  "artifacts": [
+    "train.npz",
+    "test.npz",
+    "preprocessor.joblib"
+  ],
+  "dataset": "AI4I 2020 Predictive Maintenance Dataset",
+  "excluded_columns_and_reasons": {
+    "HDF": "Failure-mode indicator associated with the target; its availability before prediction is not established.",
+    "OSF": "Failure-mode indicator associated with the target; its availability before prediction is not established.",
+    "PWF": "Failure-mode indicator associated with the target; its availability before prediction is not established.",
+    "Product ID": "Unique high-cardinality identifier; its prefix and suffix ranges encode Type and assignment order, with no established transferable predictive meaning.",
+    "RNF": "Failure-mode indicator with target exceptions; its availability before prediction is not established.",
+    "TWF": "Failure-mode indicator associated with the target; its availability before prediction is not established.",
+    "UDI": "Unique sequential row identifier; dataset order is not a stable machine-condition input at inference time."
+  },
+  "normal_only_accuracy_baseline": 0.9661,
+  "optional_task4_candidate_features_not_in_baseline": [
+    "temp_diff_K",
+    "power_W",
+    "overstrain_proxy"
+  ],
+  "predictors": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "preprocessing": {
+    "categorical_columns": [
+      "Type"
+    ],
+    "categorical_transform": "OneHotEncoder(handle_unknown='ignore') fitted on training rows only",
+    "fit_rows": 8000,
+    "imputation": "None; source data is complete and input validation rejects missing values",
+    "numeric_columns": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "numeric_transform": "StandardScaler, fitted on training rows only",
+    "test_array_shape": [
+      2000,
+      8
+    ],
+    "train_array_shape": [
+      8000,
+      8
+    ],
+    "transformed_feature_count": 8,
+    "transformed_feature_names": [
+      "numeric__Air temperature [K]",
+      "numeric__Process temperature [K]",
+      "numeric__Rotational speed [rpm]",
+      "numeric__Torque [Nm]",
+      "numeric__Tool wear [min]",
+      "categorical__Type_H",
+      "categorical__Type_L",
+      "categorical__Type_M"
+    ]
+  },
+  "raw_column_count": 14,
+  "row_count": 10000,
+  "source_csv": "data\\raw\\ai4i2020.csv",
+  "source_sha256": "f602454c133d7b85f0b90f7ff4c8d2b9e450cd5583536ee4da93d7eda43f3292",
+  "split": {
+    "overlap_sample_ids": 0,
+    "random_state": 42,
+    "stratified_by": "Machine failure",
+    "test_class_counts": {
+      "0": 1932,
+      "1": 68
+    },
+    "test_class_percentages": {
+      "0": {
+        "count": 1932,
+        "percentage": 96.6
+      },
+      "1": {
+        "count": 68,
+        "percentage": 3.4000000000000004
+      }
+    },
+    "test_rows": 2000,
+    "test_size": 0.2,
+    "train_class_counts": {
+      "0": 7729,
+      "1": 271
+    },
+    "train_class_percentages": {
+      "0": {
+        "count": 7729,
+        "percentage": 96.6125
+      },
+      "1": {
+        "count": 271,
+        "percentage": 3.3875
+      }
+    },
+    "train_rows": 8000
+  },
+  "target": "Machine failure",
+  "target_distribution": {
+    "0": {
+      "count": 9661,
+      "percentage": 96.61
+    },
+    "1": {
+      "count": 339,
+      "percentage": 3.39
+    }
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.4",
+    "scikit_learn": "1.9.1"
+  },
+  "warning": "Do not use test labels or test performance to fit or select preprocessing/model choices."
+}

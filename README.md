@@ -4,7 +4,7 @@
 
 PredictOps is a machine learning project focused on identifying potential industrial machine failures using operational sensor measurements. The goal is to develop a predictive intelligence system that can help anticipate equipment failures, reduce unexpected downtime, and support data-driven maintenance decisions.
 
-> **Project status:** Phase 1 — Data Understanding, EDA and Preprocessing
+> **Project status:** Phase 2 — Machine Learning Models (Task 2 complete for review)
 
 ---
 
@@ -101,7 +101,7 @@ These findings are exploratory observations, not proof of causation or guarantee
 | Jupyter Notebook | Exploration and experimentation |
 | Matplotlib / Seaborn | Data visualization |
 | Plotly | Interactive visualizations |
-| Scikit-learn | Planned preprocessing and machine learning |
+| Scikit-learn | Train/test preprocessing pipelines and planned machine learning |
 
 The final technology stack may evolve as development progresses.
 
@@ -111,8 +111,8 @@ The final technology stack may evolve as development progresses.
 
 | Phase | Description | Status |
 |---|---|---|
-| Phase 1 | Data Understanding, EDA and Preprocessing | In progress |
-| Phase 2 | Machine Learning Models | Planned |
+| Phase 1 | Data Understanding, EDA and Preprocessing | Complete for review |
+| Phase 2 | Machine Learning Models | In progress |
 | Phase 3 | Anomaly Detection | Planned |
 | Phase 4 | Explainable AI (SHAP) | Planned |
 | Phase 5 | Backend Development with FastAPI | Planned |
@@ -129,38 +129,35 @@ The final technology stack may evolve as development progresses.
 - Domain and data-type validation.
 - Outlier analysis using IQR and Z-score methods.
 - Decision to retain valid observations rather than blindly remove extreme values.
+- C1-C5 schema, leakage, identifier, and final dataset validation.
+- Task 4 feature-engineering candidates and reproducible Task 5 preprocessing.
 
-**Current progress:** Phase 1, Task 3 — Step B completed. Feature and column investigation is the next step.
+**Current progress:** Phase 2, Task 2 (Random Forest classification) is complete for review. Task 3 awaits explicit approval.
 
 ---
 
 ## 7. Repository Structure
 
 ```text
-PredictOps/
-│
-├── data/
-│   └── raw/
-│       └── ai4i2020.csv
-│
-├── models/
-│   └── api/
-│       └── MAIN.py
-│
-├── notebooks/
-│   ├── 01_data_inspection.ipynb
-│   └── 02_exploratory_data_analysis.ipynb
-│
-├── reports/
-│   ├── data_inspection.md
-│   ├── data_quality_audit.md
-│   ├── eda_report.md
-│   └── figures/
-│
-├── .gitignore
-├── PROJECT_PROGRESS.md
-├── README.md
-└── requirements.txt
+predictops/
+|-- data/
+|   |-- raw/ai4i2020.csv
+|   `-- processed/
+|       |-- train.npz
+|       |-- test.npz
+|       |-- preprocessor.joblib
+|       `-- manifest.json
+|-- notebooks/01_data_inspection.ipynb ... 06_ml_dataset_preparation.ipynb
+|-- reports/ (inspection, EDA, data quality, schema, feature engineering, preparation)
+|   `-- figures/
+|-- src/
+|   |-- data/feature_schema.py
+|   |-- features/engineering.py
+|   `-- preprocessing/ (split.py, pipeline.py, prepare.py)
+|-- tests/ (schema, feature engineering, preprocessing)
+|-- PROJECT_PROGRESS.md
+|-- README.md
+`-- requirements.txt
 ```
 
 ---

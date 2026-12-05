@@ -1,6 +1,6 @@
 # PredictOps — Phase 1, Task 4: Feature Engineering
 
-**Status:** Step A complete; Steps B–F in progress.  
+**Status:** Steps A-F complete and submitted for review.
 **Dataset:** `data/raw/ai4i2020.csv` (10,000 rows; 339 failures, 9,661 normal)  
 **Approved inputs:** `Type` and five sensor measurements, per `src/data/feature_schema.py`.
 
@@ -77,7 +77,7 @@ The executed notebook loaded the raw CSV and selected `X, y` through the existin
 
 Validation ran with `.venv\Scripts\python.exe`: all 19 unit tests passed (the seven existing C4 schema tests and 12 feature-engineering tests). `pip check` reported no broken requirements. All 10 notebook code cells executed using the project `.venv` kernel (`Python 3 (.venv)`). The tests cover formula calculations, an independent power calculation, schema/order, excluded-column rejection, invalid values and physical domains, no source mutation, and the raw CSV. No encoding, scaling, imputation, data split, feature selection by model performance, or model training was done. `requirements.txt` supports the used pandas, NumPy, SciPy, matplotlib, seaborn, and Jupyter stack in the existing environment.
 
-**Task 4 deliverables:** `notebooks/05_feature_engineering.ipynb`, this report, `src/features/engineering.py`, `src/features/__init__.py`, four figures, and `tests/test_feature_engineering.py`. Task 5 has not started. The existing `README.md` still contains older project path/status text; the current progress log is the up-to-date roadmap and was updated for Task 4.
+**Task 4 deliverables:** `notebooks/05_feature_engineering.ipynb`, this report, `src/features/engineering.py`, `src/features/__init__.py`, four figures, and `tests/test_feature_engineering.py`. Task 5 is documented in `reports/ml_dataset_preparation_report.md`. The README roadmap was refreshed during Task 5 to reflect the prepared pipeline and current project structure.
 
 ### Knowledge Check — Answers Withheld
 

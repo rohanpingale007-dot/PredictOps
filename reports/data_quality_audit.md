@@ -86,3 +86,73 @@ We evaluated every numerical sensor feature using both the **non-parametric IQR 
 3. **`Torque [Nm]`:** Nearly symmetric (`skew = -0.010`), with `69` IQR outliers (`28` `< 12.8 Nm`, `41` `> 67.2 Nm`). Strikingly, **`62` of those `69` outlier rows (`89.86%`) are machine failures** (`25/28` = `89.29%` in the low tail, `37/41` = `90.24%` in the high tail; comprising `59` `PWF`, `9` `OSF`, and `3` `HDF` instances). Removing or winsorizing `Torque [Nm]` outliers would erase **`18.3%` (`62/339`)** of all failures in the dataset.
 4. **Global Outlier Decision:** **Retain 100% of observations without removal or winsorization.** Preserve tail magnitudes for linear/tree models; handle scale differences via training-only standardization in the model-specific pipeline (Step E) rather than distorting physical sensor extremes.
 
+---
+
+## 6. Feature and Column Investigation — Step C1: Column Roles & Approved Predictor Schema
+
+This step defines raw column roles for predicting `Machine failure` from machine type and sensor readings available at prediction time.
+
+| Column(s) | Evidence | C1 disposition |
+|---|---|---|
+| `UDI` | Unique row identifier (`10,000` unique values), strictly increasing in file order. | Exclude from predictors; it identifies/orders records rather than measuring machine condition. |
+| `Product ID` | Unique product identifier (`10,000` unique values); first character matches `Type` for all rows. | Exclude; it is high-cardinality and embeds the already represented product type. |
+| `Type` | Three categories: `L`, `M`, `H`. | Approved categorical predictor. |
+| `Air temperature [K]`, `Process temperature [K]`, `Rotational speed [rpm]`, `Torque [Nm]`, `Tool wear [min]` | Five operating-condition measurements. | Approved numerical predictors; retain valid statistical outliers per Step B. |
+| `Machine failure` | Binary outcome (`9,661` zero; `339` one). | Target `y`; never include in `X`. |
+| `TWF`, `HDF`, `PWF`, `OSF`, `RNF` | Binary failure-mode indicators associated with failure outcomes. | Exclude from predictors because they describe failure outcomes and leak information into a pre-failure prediction task. |
+
+**Approved raw predictor schema (`X`):** `Type`, `Air temperature [K]`, `Process temperature [K]`, `Rotational speed [rpm]`, `Torque [Nm]`, `Tool wear [min]`.
+
+**Target (`y`):** `Machine failure`.
+
+**Excluded columns:** `UDI`, `Product ID`, `TWF`, `HDF`, `PWF`, `OSF`, `RNF`.
+
+This is a schema decision only. Encoding, transformations, data splitting, and modeling are outside C1.
+
+---
+
+## 7. Feature and Column Investigation — Step C2: Identifier Investigation
+
+The identifier check was performed against all `10,000` rows in `data/raw/ai4i2020.csv`.
+
+### `UDI`
+
+- `10,000` distinct values, exactly the integer range `1`–`10,000`; every value appears once.
+- Rows are already in strictly increasing `UDI` order. This establishes dataset row order, but the field has no documented timestamp or machine-condition meaning.
+- As a descriptive check, failure rates across consecutive `UDI` quartiles (`2,500` rows each) were `2.56%`, `6.84%`, `1.96%`, and `2.20%`; Pearson correlation with `Machine failure` was `-0.0229`. The non-monotonic block variation is consistent with a possible ordering or generation artifact and does not establish a stable inference-time signal.
+- **Inference decision:** Exclude `UDI` from predictors. A row number is not an operational sensor or stable property of a future machine observation; using it could let a model exploit dataset ordering that will not transfer to deployment.
+
+### `Product ID`
+
+- `10,000` distinct values across `10,000` rows.
+- All values match the structure `^[LMH][0-9]+$`; the leading letter matches `Type` in all `10,000` rows.
+- Numeric suffixes are unique and occupy separate ranges by type: `M` = `14860`–`24859` (`2,997` rows), `H` = `29424`–`39412` (`1,003` rows), and `L` = `47181`–`57174` (`6,000` rows). Within each type, suffixes increase with `UDI` order.
+- The prefix directly duplicates `Type`; the disjoint suffix ranges also encode the type group and follow row assignment order. No independent operational meaning or stable future-ID-to-failure relationship is documented.
+- **Inference decision:** Exclude `Product ID` from predictors. `Type` is already available explicitly; the remaining identifier sequence has no justified, transferable predictive role at inference time.
+
+**C2 conclusion:** Neither identifier is approved as a predictor. Keep `UDI` and `Product ID` only for record identification, traceability, or analysis joins. The approved predictor schema from C1 remains unchanged.
+
+---
+
+## 8. Supplementary Analysis (Outside Steps C1–C5): Predictor Relevance & Redundancy Review
+
+This useful supplementary review uses the completed EDA evidence in `reports/eda_report.md`; it does not repeat the underlying plots or statistical tests. It is recorded separately and is not part of Step C2 or a completion claim for Steps C1–C5.
+
+| Approved predictor | Evidence from EDA | Supplementary recommendation |
+|---|---|---|
+| `Type` | Failure rate differs by category (`L`: `3.92%`, `M`: `2.77%`, `H`: `2.09%`). | Retain as categorical. The ordered labels do not establish equal numeric spacing, so do not treat the raw letters as numeric measurements. |
+| `Air temperature [K]` | Failure and normal means differ (`300.886 K` vs. `299.974 K`); Pearson correlation with target is `0.0826`. | Retain; its signal is modest alone and participates in thermal relationships. |
+| `Process temperature [K]` | Failure and normal means differ (`310.290 K` vs. `309.996 K`); Pearson correlation with target is `0.0359`. | Retain; its relationship to air temperature and the thermal gradient is informative. |
+| `Rotational speed [rpm]` | Pearson target correlation is only `-0.0442`, while Spearman is `-0.1672`; failures occupy both high-speed/low-torque and other power-regime extremes. | Retain; a simple linear correlation understates its nonlinear and interaction-dependent signal. |
+| `Torque [Nm]` | Highest raw-feature Pearson target correlation (`0.1913`); failure mean `50.168 Nm` vs. normal `39.630 Nm`; outlier investigation found strong failure concentration in both tails. | Retain; it carries direct signal and combines with speed and wear. |
+| `Tool wear [min]` | Failure mean `143.782 min` vs. normal `106.694 min`; EDA found a marked increase in failure rate above `200 min`. | Retain; threshold behavior can be lost in a single linear association. |
+
+### Supplementary Redundancy and Feature Engineering Notes
+
+- `Air temperature [K]` and `Process temperature [K]` are strongly associated (Pearson `r = 0.8761`). Keep both raw measurements: their difference is also related to thermal failure behavior, so dropping either would discard information needed to represent the gradient.
+- `Rotational speed [rpm]` and `Torque [Nm]` are strongly inversely associated (Pearson `r = -0.8750`; Spearman `rho = -0.9165`) but jointly describe distinct operating regimes. Keep both; their nonlinear envelope separates power-failure patterns and high-torque overstrain.
+- This supplementary review recommends removing none of the C1-approved raw predictors; the six-column C1 schema remains the baseline input set.
+- EDA suggested `temp_diff_K`, `power_W`, and `overstrain_proxy` as candidate derived features. Record these for the later feature-engineering step; do not add them to the raw C1 schema in this supplementary analysis.
+
+**Supplementary recommendation:** retain all six approved raw predictors for downstream preprocessing. Treat `Type` as categorical, preserve the five sensor measurements, and revisit derived interactions during feature engineering. These associations are exploratory and do not establish causation or guarantee predictive value in later validation.
+

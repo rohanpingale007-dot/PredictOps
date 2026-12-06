@@ -1,0 +1,45 @@
+[33mcommit eddb2618ad0ca300ac351c0cf866103e31928044[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: rohanpingale007-dot <rohanpingale1234@gmail.com>
+Date:   Sun Dec 6 04:36:44 2026 +0530
+
+    Complete Phase 1 Task 5 and Phase 2 Tasks 1 and 2 - ML Dataset Preparation, Logistic Regression and Random Forest
+
+ .build_task2_notebook.py                           |  274 [32m++++[m
+ PROJECT_PROGRESS.md                                |   47 [32m+[m[31m-[m
+ README.md                                          |   55 [32m+[m[31m-[m
+ data/processed/manifest.json                       |  124 [32m++[m
+ data/processed/preprocessor.joblib                 |  Bin [31m0[m -> [32m2986[m bytes
+ data/processed/test.npz                            |  Bin [31m0[m -> [32m42304[m bytes
+ data/processed/train.npz                           |  Bin [31m0[m -> [32m155410[m bytes
+ models/logistic_regression/manifest.json           |  169 [32m+++[m
+ models/random_forest/manifest.json                 |  644 [32m++++++++++[m
+ notebooks/06_ml_dataset_preparation.ipynb          |  699 [32m++++++++++[m
+ notebooks/07_logistic_regression_baseline.ipynb    | 1336 [32m++++++++++++++++++++[m
+ notebooks/08_random_forest_classification.ipynb    |  997 [32m+++++++++++++++[m
+ reports/feature_engineering_report.md              |    4 [32m+[m[31m-[m
+ .../figures/14_train_test_class_distribution.png   |  Bin [31m0[m -> [32m30789[m bytes
+ .../figures/15_logistic_oof_threshold_tradeoff.png |  Bin [31m0[m -> [32m163791[m bytes
+ .../16_logistic_test_probability_diagnostics.png   |  Bin [31m0[m -> [32m44636[m bytes
+ reports/figures/17_logistic_confusion_matrices.png |  Bin [31m0[m -> [32m75229[m bytes
+ .../figures/18_random_forest_oof_thresholds.png    |  Bin [31m0[m -> [32m188045[m bytes
+ .../19_random_forest_feature_importance.png        |  Bin [31m0[m -> [32m114519[m bytes
+ .../figures/20_random_forest_train_validation.png  |  Bin [31m0[m -> [32m146228[m bytes
+ reports/figures/21_random_forest_test_curves.png   |  Bin [31m0[m -> [32m144115[m bytes
+ .../22_model_comparison_confusion_matrices.png     |  Bin [31m0[m -> [32m90058[m bytes
+ reports/logistic_regression_report.md              |  182 [32m+++[m
+ reports/ml_dataset_preparation_report.md           |  160 [32m+++[m
+ reports/random_forest_report.md                    |  143 [32m+++[m
+ requirements.txt                                   |    1 [32m+[m
+ src/models/__init__.py                             |   13 [32m+[m
+ src/models/evaluation.py                           |   66 [32m+[m
+ src/models/logistic_regression.py                  |  214 [32m++++[m
+ src/models/random_forest.py                        |  322 [32m+++++[m
+ src/models/thresholds.py                           |   72 [32m++[m
+ src/preprocessing/__init__.py                      |   16 [32m+[m
+ src/preprocessing/pipeline.py                      |  109 [32m++[m
+ src/preprocessing/prepare.py                       |  171 [32m+++[m
+ src/preprocessing/split.py                         |  111 [32m++[m
+ tests/test_logistic_regression.py                  |  173 [32m+++[m
+ tests/test_preprocessing.py                        |  183 [32m+++[m
+ tests/test_random_forest.py                        |  127 [32m++[m
+ 38 files changed, 6374 insertions(+), 38 deletions(-)

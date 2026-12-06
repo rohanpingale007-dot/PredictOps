@@ -2,8 +2,8 @@
 
 ## Current State
 - **Current Phase:** Phase 2 - Machine Learning Models
-- **Current Task:** Phase 2, Task 2 - Random Forest Classification (Steps A-G complete for review)
-- **Last Completed Task:** Phase 2, Task 2 - Random Forest Classification (complete for review)
+- **Current Task:** Phase 2, Task 3 - XGBoost Classification (Steps A-G complete for review)
+- **Last Completed Task:** Phase 2, Task 3 - XGBoost Classification (complete for review)
 
 ---
 
@@ -111,7 +111,7 @@
 - `README.md` roadmap, stack, and repository tree were refreshed for Task 5. Older historical reports retain the original workspace path noted at their creation.
 
 ## Next Task
-- Phase 2, Task 2 (Random Forest) awaits explicit approval. Do not begin automatically.
+- Phase 2, Task 4 awaits explicit approval. Do not begin automatically.
 
 ## Phase 1 - Task 5 Progress
 - **Step A complete:** Inspected project and verified C1-C5/Task 4 artifacts and the existing milestone commit. Selected the C4 six-predictor schema as the primary baseline; Task 4 derived features remain optional ablation candidates due documented redundancy and no validated predictive uplift. Earlier C1-C5/Task 4 explored the full CSV, so the new test partition is not historically blind; this limitation is documented and a fresh external holdout is recommended for final claims.
@@ -143,4 +143,16 @@
 - Compared all models with Task 1 Logistic Regression and the majority baseline. Added training-fold scores, tree complexity, timing, transformed impurity importance, and validation-fold permutation importance. CV train AP/ROC-AUC were near 1.0 while validation AP was 0.7382–0.7720, showing an overfit gap.
 - Created and executed `notebooks/08_random_forest_classification.ipynb`; created `reports/random_forest_report.md`, five figures (18–22), local model pipelines and `models/random_forest/manifest.json`; added `tests/test_random_forest.py`.
 - Validation: all 44 project tests passed in `.venv`; `pip check` clean; all 11 notebook code cells executed without cell errors; source CSV SHA-256 unchanged. No resampling, new split, test fitting/selection, extensive tuning, commit, or push.
-- Limitations remain: synthetic data, Phase 1 full-data exploration before the split, no maintenance cost matrix, and clear forest training/validation gap. Task 3 has not started and awaits explicit approval.
+- Limitations remain: synthetic data, Phase 1 full-data exploration before the split, no maintenance cost matrix, and clear forest training/validation gap.
+
+## Phase 2 - Task 3: XGBoost Classification (Steps A-G complete for review)
+- Reused and asserted the exact Phase 1 stratified split (seed 42; 8,000 training / 2,000 test rows), approved six-predictor schema, and existing Task 1/2 model evaluations. Raw CSV SHA-256 remained `f602454c133d7b85f0b90f7ff4c8d2b9e450cd5583536ee4da93d7eda43f3292`.
+- Explained boosted-tree theory and added `xgboost>=3.0,<4.0`; installed XGBoost 3.4.1 in `.venv`. No system Python was used.
+- Added `src/models/xgboost_classifier.py` with standard, class-weighted, and regularized CPU histogram classifiers, fold-contained Type encoding, five-fold training OOF probabilities, F1 threshold selection, fold diagnostics, validation-fold permutation importance, final pipelines, and one test evaluation. XGBoost is not scaled; numeric inputs pass through.
+- Corrected the weighted OOF procedure so each fold computes `scale_pos_weight` from only its fitting labels. The final weighted pipeline uses the full training-only negative/positive ratio 28.5203. Test labels do not influence fold weights, thresholds, or fitting.
+- At threshold 0.5, standard XGBoost achieved test Average Precision 0.8353, precision 0.9057, recall 0.7059, and F1 0.7934 (TN/FP/FN/TP 1927/5/20/48); this was the highest AP among the nine compared variants. Class-weighted XGBoost had recall 0.8676 with 101 false alarms; regularized XGBoost AP was 0.6870.
+- Training OOF F1 thresholds: standard 0.270157 (OOF F1 0.7418), weighted 0.847358 (0.7052), regularized 0.314745 (0.6477). On the test set those yielded F1 0.7518, 0.7059, and 0.6853 respectively. These are comparative F1 points, not operational recommendations.
+- Fold diagnostics show train-to-validation gaps: standard AP 0.9553 vs. 0.7677; weighted 0.9343 vs. 0.6999; regularized 0.7881 vs. 0.6786. Importance is model reliance evidence, not causal evidence.
+- Created and executed `notebooks/09_xgboost_classification.ipynb` (12 code cells), `reports/xgboost_report.md`, five figures (23-27), local model pipelines, and `models/xgboost/manifest.json`; added six XGBoost tests.
+- Validation with `.venv`: all 50 project tests passed, notebook cells completed without errors, `pip check` clean, source CSV SHA-256 unchanged, and `git diff --check` clean. Jupyter produced a Windows event-loop/TCP warning but execution succeeded.
+- Task 3 is complete for review. No Task 4, commit, or push was started. Historical holdout exposure, synthetic data, and lack of maintenance cost information remain material.

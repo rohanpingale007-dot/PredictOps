@@ -2,8 +2,8 @@
 
 ## Current State
 - **Current Phase:** Phase 2 - Machine Learning Models
-- **Current Task:** Phase 2, Task 3 - XGBoost Classification (Steps A-G complete for review)
-- **Last Completed Task:** Phase 2, Task 3 - XGBoost Classification (complete for review)
+- **Current Task:** Phase 2, Task 4 - Comprehensive Model Evaluation & Comparison (complete for review)
+- **Last Completed Task:** Phase 2, Task 4 - Comprehensive Model Evaluation & Comparison
 
 ---
 
@@ -111,7 +111,7 @@
 - `README.md` roadmap, stack, and repository tree were refreshed for Task 5. Older historical reports retain the original workspace path noted at their creation.
 
 ## Next Task
-- Phase 2, Task 4 awaits explicit approval. Do not begin automatically.
+- Phase 2, Task 5 awaits explicit approval. Do not begin automatically.
 
 ## Phase 1 - Task 5 Progress
 - **Step A complete:** Inspected project and verified C1-C5/Task 4 artifacts and the existing milestone commit. Selected the C4 six-predictor schema as the primary baseline; Task 4 derived features remain optional ablation candidates due documented redundancy and no validated predictive uplift. Earlier C1-C5/Task 4 explored the full CSV, so the new test partition is not historically blind; this limitation is documented and a fresh external holdout is recommended for final claims.
@@ -156,3 +156,14 @@
 - Created and executed `notebooks/09_xgboost_classification.ipynb` (12 code cells), `reports/xgboost_report.md`, five figures (23-27), local model pipelines, and `models/xgboost/manifest.json`; added six XGBoost tests.
 - Validation with `.venv`: all 50 project tests passed, notebook cells completed without errors, `pip check` clean, source CSV SHA-256 unchanged, and `git diff --check` clean. Jupyter produced a Windows event-loop/TCP warning but execution succeeded.
 - Task 3 is complete for review. No Task 4, commit, or push was started. Historical holdout exposure, synthetic data, and lack of maintenance cost information remain material.
+
+## Phase 2 - Task 4: Comprehensive Model Evaluation & Comparison (Complete for Review)
+- Audited Task 1-3 reports, implementations, evaluation/threshold utilities, model manifests, saved pipelines, preprocessing/split artifacts, and tests. Confirmed eight trained configurations (2 Logistic Regression, 3 Random Forest, 3 XGBoost) plus the majority baseline; no expected model was missing.
+- Added `src/models/model_comparison.py` to load saved pipelines without fitting, reconstruct and verify the exact seed-42 Phase 1 split, validate each model manifest's schema/source/split, recompute probabilities and metrics, and compare recomputed metrics to existing manifests. Identifiers, target-as-input, and failure-mode indicators remain excluded.
+- Evaluated all nine comparison rows on the same 2,000 test samples (1,932 normal / 68 failure). At threshold 0.5, standard XGBoost had the best Average Precision (0.8353) and F1 (0.7934); weighted XGBoost had the highest recall (0.8676; 59 detected failures, 101 false positives); balanced-subsample Random Forest had the highest precision (0.9333; 2 false positives, 40 missed failures). The majority baseline had 0.966 accuracy but detected no failures.
+- Reused only the thresholds selected by five-fold stratified OOF training probabilities. Standard XGBoost at 0.270157 yielded test precision 0.7260, recall 0.7794, F1 0.7518, 20 false positives and 15 false negatives; this is an F1 comparison threshold, not an operational optimum. No test-based threshold selection occurred.
+- Added 10 comparison charts (figures 28-37): multi-metric, precision/recall, F1, ROC, PR, default and selected-threshold confusion matrices, FP/FN, model-family winners, and descriptive calibration.
+- Summarized existing Random Forest/XGBoost training-fold versus validation-fold diagnostics; no new CV fits or model changes were made. Calculated descriptive test Brier/log-loss scores without probability recalibration. Logistic Regression did not retain comparable fold score diagnostics, so none were invented.
+- Created and executed `notebooks/10_model_evaluation_comparison.ipynb` (9 code cells) and `reports/model_evaluation_comparison.md`. Added four integration tests in `tests/test_model_comparison.py`.
+- Final validation: all 54 project tests passed in `.venv`; `pip check` clean; all nine notebook code cells executed without errors; 10 figures were generated; report metrics match recomputed model outputs and prior manifests; raw CSV hash is unchanged; `git diff --check` clean.
+- Provisional candidate is standard XGBoost based on AP and thresholded results; no definitive operational winner is declared because costs, prospective validation, and representative real-machine data are missing. Task 5 has not started.

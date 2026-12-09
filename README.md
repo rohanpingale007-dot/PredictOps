@@ -4,7 +4,7 @@
 
 PredictOps is a machine learning project focused on identifying potential industrial machine failures using operational sensor measurements. The goal is to develop a predictive intelligence system that can help anticipate equipment failures, reduce unexpected downtime, and support data-driven maintenance decisions.
 
-> **Project status:** Phase 2 — Machine Learning Models (Task 3 complete for review)
+> **Project status:** Phase 2 — Machine Learning Models (Task 4 complete for review)
 
 ---
 
@@ -132,7 +132,7 @@ The final technology stack may evolve as development progresses.
 - C1-C5 schema, leakage, identifier, and final dataset validation.
 - Task 4 feature-engineering candidates and reproducible Task 5 preprocessing.
 
-**Current progress:** Phase 2, Task 3 (XGBoost classification) is complete for review. Task 4 awaits explicit approval.
+**Current progress:** Phase 2, Task 4 (comprehensive model evaluation and comparison) is complete for review. Task 5 awaits explicit approval.
 
 ---
 
